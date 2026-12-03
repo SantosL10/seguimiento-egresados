@@ -8,7 +8,11 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/base.css',
+                'resources/css/components.css',
+                'resources/css/layouts/app.css',
                 'resources/css/pages/auth.css',
+                'resources/css/pages/admin-home.css',
+                'resources/js/layouts/app.js',
                 'resources/js/pages/login.js',
             ],
             refresh: true,

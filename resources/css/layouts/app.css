@@ -1,0 +1,97 @@
+.aplicacion {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 12px;
+    background: var(--color-azul);
+}
+.menu__titulo { 
+    margin: 0 8px 32px; 
+    font-size: 0.9375rem; 
+    font-weight: 600; 
+    color: #fff; 
+}
+
+.menu__grupo {
+    margin: 14px 12px 4px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--color-dorado);
+}
+.menu__enlace {
+    display: block;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 0.875rem;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+}
+.menu__enlace:hover { background: rgba(255, 255, 255, 0.12); }
+.menu__enlace--activo,
+.menu__enlace--activo:hover { background: var(--color-dorado); color: var(--color-azul); font-weight: 600; }
+.menu__enlace--boton { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; }
+.menu__salir { margin-top: auto; }
+
+.aplicacion__principal { display: flex; flex-direction: column; min-width: 0; }
+.aplicacion__fondo { display: none; }
+
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-borde-suave);
+}
+.barra__logo { height: 40px; }
+.barra__institucion { font-size: 1rem; font-weight: 600; color: var(--color-azul); }
+.barra__usuario { margin-left: auto; font-size: 0.875rem; color: var(--color-texto-suave); }
+.barra__menu {
+    display: none;
+    width: 36px;
+    height: 36px;
+    font-size: 1.25rem;
+    color: var(--color-azul);
+    background: none;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.contenido { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.pagina__titulo { margin: 0; font-size: 1.375rem; color: var(--color-azul); }
+
+@media (max-width: 900px) {
+    .aplicacion { grid-template-columns: 1fr; }
+
+    .menu {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 20;
+        width: 240px;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+    }
+    .aplicacion--menu-abierto .menu { transform: translateX(0); }
+    .aplicacion--menu-abierto .aplicacion__fondo {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .barra__menu { display: inline-flex; align-items: center; justify-content: center; }
+    .barra__institucion { display: none; }
+}

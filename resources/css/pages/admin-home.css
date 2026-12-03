@@ -1,0 +1,8 @@
+.resumen {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.resumen__dato { display: flex; flex-direction: column; gap: 4px; }
+.resumen__valor { font-size: 1.75rem; color: var(--color-azul); }
+.resumen__titulo { font-size: 0.8125rem; color: var(--color-texto-suave); }

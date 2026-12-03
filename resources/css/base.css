@@ -33,3 +33,6 @@ body {
 }
 .boton--primario { background: var(--color-guinda); color: #fff; }
 .boton--primario:hover { filter: brightness(1.1); }
+
+.boton--secundario { background: #fff; color: var(--color-guinda); }
+.boton--chico { height: 34px; padding: 0 14px; font-size: 0.8125rem; }

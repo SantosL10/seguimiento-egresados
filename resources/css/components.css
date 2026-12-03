@@ -1,0 +1,19 @@
+.tarjeta {
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio);
+}
+.tarjeta__titulo { margin: 0 0 12px; font-size: 1rem; color: var(--color-azul); }
+
+.tabla__contenedor { overflow-x: auto; }
+.tabla { width: 100%; min-width: 520px; border-collapse: collapse; }
+.tabla th {
+    padding: 10px 12px;
+    font-size: 0.8125rem;
+    text-align: left;
+    color: var(--color-azul);
+    background: #E8EDF5;
+}
+.tabla td { padding: 12px; border-bottom: 1px solid #eef0f3; }
+.tabla__vacia { text-align: center; color: var(--color-texto-suave); }
