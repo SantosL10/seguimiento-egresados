@@ -1,0 +1,35 @@
+:root {
+    --color-guinda: #611232;
+    --color-azul: #1B396A;
+    --color-dorado: #E3C77F;
+    --color-fondo: #f3f4f7;
+    --color-texto: #1f2937;
+    --color-texto-suave: #5b6470;
+    --color-borde: #c7ccd4;
+    --color-borde-suave: #e5e7eb;
+    --color-error: #7f1d1d;
+    --radio: 12px;
+    --fuente: 'Segoe UI', Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--fuente);
+    color: var(--color-texto);
+    background: var(--color-fondo);
+}
+
+
+.boton {
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--color-guinda);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+}
+.boton--primario { background: var(--color-guinda); color: #fff; }
+.boton--primario:hover { filter: brightness(1.1); }
