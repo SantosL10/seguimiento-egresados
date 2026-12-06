@@ -1,12 +1,11 @@
 @php
-    // Cuando una pantalla ya exista, se cambia su 'ruta' (null) por el nombre de la ruta.
     $grupos = [
         [
             'titulo' => null,
             'elementos' => [
                 ['etiqueta' => 'Inicio', 'ruta' => 'admin.dashboard', 'patron' => 'admin.dashboard'],
                 ['etiqueta' => 'Egresados', 'ruta' => 'admin.egresados.index', 'patron' => 'admin.egresados.*'],
-                ['etiqueta' => 'Estadísticas', 'ruta' => null, 'patron' => 'admin.estadisticas.*'],
+                ['etiqueta' => 'Estadísticas', 'ruta' => 'admin.estadisticas.index', 'patron' => 'admin.estadisticas.*'],
                 ['etiqueta' => 'Usuarios', 'ruta' => 'admin.usuarios.index', 'patron' => 'admin.usuarios.*'],
             ],
         ],

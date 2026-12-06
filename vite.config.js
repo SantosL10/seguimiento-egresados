@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/pages/admin-home.css',
                 'resources/css/pages/admin-users.css',
                 'resources/css/pages/admin-graduates.css',
+                'resources/css/pages/admin-stats.css',
                 'resources/js/layouts/app.js',
                 'resources/js/pages/login.js',
             ],

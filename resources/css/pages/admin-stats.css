@@ -1,0 +1,143 @@
+.stats-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.stats-barra__filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+}
+
+.campo-select {
+    height: 38px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--color-texto, #1f2937);
+    background: #fff;
+    border: 1px solid var(--color-borde, #cbd5e1);
+    border-radius: 8px;
+}
+
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.boton--primario {
+    background: var(--color-guinda, #611232);
+    color: #ffffff;
+}
+
+.stats-kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.stats-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+}
+
+.stats-kpi__valor {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-azul, #1B396A);
+}
+
+.stats-kpi__etiqueta {
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave, #5b6470);
+}
+
+.tabla-tarjeta {
+    padding: 0;
+    overflow: hidden;
+}
+
+.tabla__contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.tabla thead th {
+    background-color: var(--color-azul, #1B396A);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 12px 16px;
+    white-space: nowrap;
+}
+
+.tabla tbody td {
+    display: table-cell;
+    font-size: 0.875rem;
+    font-weight: 400;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-borde-suave, #e5e7eb);
+    color: var(--color-texto, #1f2937);
+    vertical-align: middle;
+}
+
+.tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.tabla__vacia {
+    text-align: center;
+    color: var(--color-texto-suave, #5b6470);
+    padding: 24px 16px;
+}
+
+@media (max-width: 1024px) {
+    .stats-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .stats-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-barra__filtros,
+    .campo-select,
+    .stats-barra .boton {
+        width: 100%;
+    }
+}
