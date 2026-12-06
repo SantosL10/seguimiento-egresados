@@ -36,7 +36,7 @@
         <button type="button" class="boton boton--primario">Nuevo usuario</button>
     </section>
 
-    <section class="tarjeta">
+    <section class="tarjeta tabla-tarjeta">
         <div class="tabla__contenedor">
             <table class="tabla">
                 <thead>
@@ -67,15 +67,17 @@
                                 @endif
                             </td>
                             <td class="tabla__acciones">
-                                <button type="button" class="enlace-accion">Editar</button>
+                                <span class="tabla__acciones-grupo">
+                                    <button type="button" class="enlace-accion">Editar</button>
 
-                                @unless ($usuario['es_admin_unico'] ?? false)
-                                    @if ($usuario['estado'] === 'Activo')
-                                        <button type="button" class="enlace-accion enlace-accion--peligro">Dar de baja</button>
-                                    @else
-                                        <button type="button" class="enlace-accion">Reactivar</button>
-                                    @endif
-                                @endunless
+                                    @unless ($usuario['es_admin_unico'] ?? false)
+                                        @if ($usuario['estado'] === 'Activo')
+                                            <button type="button" class="enlace-accion enlace-accion--peligro">Dar de baja</button>
+                                        @else
+                                            <button type="button" class="enlace-accion">Reactivar</button>
+                                        @endif
+                                    @endunless
+                                </span>
                             </td>
                         </tr>
                     @empty

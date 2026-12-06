@@ -5,7 +5,7 @@
             'titulo' => null,
             'elementos' => [
                 ['etiqueta' => 'Inicio', 'ruta' => 'admin.dashboard', 'patron' => 'admin.dashboard'],
-                ['etiqueta' => 'Egresados', 'ruta' => null, 'patron' => 'admin.egresados.*'],
+                ['etiqueta' => 'Egresados', 'ruta' => 'admin.egresados.index', 'patron' => 'admin.egresados.*'],
                 ['etiqueta' => 'Estadísticas', 'ruta' => null, 'patron' => 'admin.estadisticas.*'],
                 ['etiqueta' => 'Usuarios', 'ruta' => 'admin.usuarios.index', 'patron' => 'admin.usuarios.*'],
             ],
