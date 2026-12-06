@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/layouts/app.css',
                 'resources/css/pages/auth.css',
                 'resources/css/pages/admin-home.css',
+                'resources/css/pages/admin-users.css',
                 'resources/js/layouts/app.js',
                 'resources/js/pages/login.js',
             ],

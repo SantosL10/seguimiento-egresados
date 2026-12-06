@@ -4,10 +4,10 @@
         [
             'titulo' => null,
             'elementos' => [
-                ['etiqueta' => 'Inicio', 'ruta' => 'admin.dashboard'],
-                ['etiqueta' => 'Egresados', 'ruta' => null],
-                ['etiqueta' => 'Estadísticas', 'ruta' => null],
-                ['etiqueta' => 'Usuarios', 'ruta' => null],
+                ['etiqueta' => 'Inicio', 'ruta' => 'admin.dashboard', 'patron' => 'admin.dashboard'],
+                ['etiqueta' => 'Egresados', 'ruta' => null, 'patron' => 'admin.egresados.*'],
+                ['etiqueta' => 'Estadísticas', 'ruta' => null, 'patron' => 'admin.estadisticas.*'],
+                ['etiqueta' => 'Usuarios', 'ruta' => 'admin.usuarios.index', 'patron' => 'admin.usuarios.*'],
             ],
         ],
     ];
@@ -22,7 +22,10 @@
         @endif
 
         @foreach ($grupo['elementos'] as $elemento)
-            @php $activo = $elemento['ruta'] && request()->routeIs($elemento['ruta']); @endphp
+            @php
+                $patron = $elemento['patron'] ?? $elemento['ruta'];
+                $activo = $patron ? request()->routeIs($patron) : false;
+            @endphp
             <a class="menu__enlace {{ $activo ? 'menu__enlace--activo' : '' }}"
                href="{{ $elemento['ruta'] ? route($elemento['ruta']) : '#' }}"
                @if ($activo) aria-current="page" @endif>{{ $elemento['etiqueta'] }}</a>
