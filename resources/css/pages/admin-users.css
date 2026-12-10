@@ -188,3 +188,92 @@
         width: 100%;
     }
 }
+
+.modal-backdrop[hidden] {
+    display: none;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.modal-caja {
+    width: 100%;
+    max-width: 480px;
+}
+
+.modal-caja--pequena {
+    max-width: 400px;
+}
+
+.modal-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.modal-titulo {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-texto, #1f2937);
+}
+
+.modal-cerrar {
+    background: none;
+    border: 0;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-texto-suave, #64748b);
+}
+
+.modal-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-campo label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-texto, #1f2937);
+}
+
+.modal-campo .campo-texto,
+.modal-campo .campo-select {
+    width: 100%;
+}
+
+.modal-texto {
+    margin: 0 0 16px;
+    font-size: 0.875rem;
+    color: var(--color-texto, #1f2937);
+    line-height: 1.5;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.boton--secundario {
+    background: #e2e8f0;
+    color: #1f2937;
+}
