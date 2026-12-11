@@ -13,6 +13,24 @@
 @section('contenido')
     <h1 class="pagina__titulo">Administración de usuarios</h1>
 
+    @if (session('exito'))
+        <div class="alerta-banner alerta-exito visible" role="status">
+            <span>{{ session('exito') }}</span>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alerta-banner visible" role="alert">
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alerta-banner visible" role="alert">
+            <span>{{ $errors->first() }}</span>
+        </div>
+    @endif
+
     <section class="tarjeta usuarios-barra">
         <div class="usuarios-barra__filtros">
             <input
@@ -56,10 +74,13 @@
                 <tbody>
                     @forelse ($usuarios as $usuario)
                         <tr
-                            data-id="{{ $usuario['id'] ?? $loop->index }}"
+                            data-id="{{ $usuario['id'] }}"
                             data-nombre="{{ $usuario['nombre'] }}"
                             data-correo="{{ $usuario['correo'] }}"
+                            data-rol-id="{{ $usuario['rol_id'] ?? '' }}"
+                            data-rol-clave="{{ $usuario['rol_clave'] ?? '' }}"
                             data-rol="{{ $usuario['rol'] }}"
+                            data-carrera-id="{{ $usuario['carrera_id'] ?? '' }}"
                             data-carrera="{{ $usuario['carrera'] ?? '' }}"
                             data-estado="{{ $usuario['estado'] }}"
                         >
@@ -67,7 +88,7 @@
                             <td>{{ $usuario['correo'] }}</td>
                             <td>
                                 <span>{{ $usuario['rol'] }}</span>
-                                @if (!empty($usuario['carrera']) && $usuario['rol'] === 'Jefe de carrera')
+                                @if (!empty($usuario['carrera']) && ($usuario['rol_clave'] ?? '') === 'jefe_carrera')
                                     <small class="tabla__subtexto">({{ $usuario['carrera'] }})</small>
                                 @endif
                             </td>
@@ -113,8 +134,15 @@
                 <button type="button" class="modal-cerrar" id="cerrar-modal-usuario" aria-label="Cerrar">&times;</button>
             </div>
 
-            <form id="form-usuario" action="#" method="POST">
+            <form
+                id="form-usuario"
+                action="{{ route('admin.usuarios.store') }}"
+                method="POST"
+                data-store-url="{{ route('admin.usuarios.store') }}"
+                data-update-base-url="{{ url('/panel/usuarios') }}"
+            >
                 @csrf
+                <input type="hidden" id="metodo-usuario" name="_method" value="POST">
                 <input type="hidden" id="usuario-id" name="id" value="">
 
                 <div class="modal-cuerpo">
@@ -128,28 +156,27 @@
                         <input type="email" id="usuario-correo" name="correo" class="campo-texto" required>
                     </div>
 
-                    <div class="modal-campo">
+                    <div class="modal-campo" id="campo-rol-contenedor">
                         <label for="usuario-rol">Rol</label>
-                        <select id="usuario-rol" name="rol" class="campo-select" required>
+                        <select id="usuario-rol" name="rol_id" class="campo-select" required>
                             <option value="">Selecciona un rol</option>
-                            @foreach ($roles as $rol)
-                                <option value="{{ $rol }}">{{ $rol }}</option>
+                            @foreach ($rolesAltaCatalogo ?? [] as $rolItem)
+                                <option value="{{ $rolItem->id }}" data-clave="{{ $rolItem->clave }}">
+                                    {{ $rolItem->nombre }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
 
                     <div class="modal-campo" id="campo-carrera-contenedor" hidden>
                         <label for="usuario-carrera">Carrera</label>
-                        <select id="usuario-carrera" name="carrera" class="campo-select">
+                        <select id="usuario-carrera" name="carrera_id" class="campo-select">
                             <option value="">Selecciona una carrera</option>
-                            <option value="Arquitectura">Arquitectura</option>
-                            <option value="Gastronomía">Gastronomía</option>
-                            <option value="Ingeniería Electromecánica">Ingeniería Electromecánica</option>
-                            <option value="Ingeniería en Gestión Empresarial">Ingeniería en Gestión Empresarial</option>
-                            <option value="Ingeniería en Industrias Alimentarias">Ingeniería en Industrias Alimentarias</option>
-                            <option value="Ingeniería en Sistemas Computacionales">Ingeniería en Sistemas Computacionales</option>
-                            <option value="Ingeniería Industrial">Ingeniería Industrial</option>
-                            <option value="Licenciatura en Administración">Licenciatura en Administración</option>
+                            @foreach ($carrerasCatalogo ?? [] as $carreraItem)
+                                <option value="{{ $carreraItem->id }}">
+                                    {{ $carreraItem->nombre }}
+                                </option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -177,10 +204,15 @@
 
             <p class="modal-texto" id="modal-estado-mensaje"></p>
 
-            <div class="modal-acciones">
-                <button type="button" class="boton boton--secundario" id="cancelar-modal-estado">Cancelar</button>
-                <button type="button" class="boton boton--primario" id="confirmar-cambio-estado">Confirmar</button>
-            </div>
+            <form id="form-estado" action="#" method="POST" data-estado-base-url="{{ url('/panel/usuarios') }}">
+                @csrf
+                @method('PATCH')
+
+                <div class="modal-acciones">
+                    <button type="button" class="boton boton--secundario" id="cancelar-modal-estado">Cancelar</button>
+                    <button type="submit" class="boton boton--primario" id="confirmar-cambio-estado">Confirmar</button>
+                </div>
+            </form>
         </div>
     </div>
 @endsection

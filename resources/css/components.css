@@ -1,13 +1,30 @@
+[hidden] {
+    display: none !important;
+}
+
 .tarjeta {
     padding: 16px 20px;
     background: #fff;
     border: 1px solid var(--color-borde-suave);
     border-radius: var(--radio);
 }
-.tarjeta__titulo { margin: 0 0 12px; font-size: 1rem; color: var(--color-azul); }
 
-.tabla__contenedor { overflow-x: auto; }
-.tabla { width: 100%; min-width: 520px; border-collapse: collapse; }
+.tarjeta__titulo {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: var(--color-azul);
+}
+
+.tabla__contenedor {
+    overflow-x: auto;
+}
+
+.tabla {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+}
+
 .tabla th {
     padding: 10px 12px;
     font-size: 0.8125rem;
@@ -15,11 +32,18 @@
     color: var(--color-azul);
     background: #E8EDF5;
 }
-.tabla td { padding: 12px; border-bottom: 1px solid #eef0f3; }
-.tabla__vacia { text-align: center; color: var(--color-texto-suave); }
 
+.tabla td {
+    padding: 12px;
+    border-bottom: 1px solid #eef0f3;
+}
 
-/*Se usan para mostrar mensajes de alerta en la interfaz IMPORTANTE A LA HORA DE TRABAJR CON LAS VALIDACIONES DE LOS MODULOS*/
+.tabla__vacia {
+    text-align: center;
+    color: var(--color-texto-suave);
+}
+
+/* Se usan para mostrar mensajes de alerta en la interfaz IMPORTANTE A LA HORA DE TRABAJAR CON LAS VALIDACIONES DE LOS MODULOS */
 /* Tarjeta banner tipo alerta (error por defecto, verde con .alerta-exito) */
 .alerta-banner {
     display: none;
@@ -73,4 +97,76 @@
         opacity: 0;
         transform: translateY(-6px);
     }
+}
+
+/* Modales reutilizables entre módulos */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-backdrop[hidden] {
+    display: none;
+}
+
+.modal-caja {
+    width: 100%;
+    max-width: 520px;
+}
+
+.modal-caja--pequena {
+    max-width: 420px;
+}
+
+.modal-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.modal-titulo {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--color-azul);
+}
+
+.modal-cerrar {
+    border: 0;
+    background: transparent;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-texto-suave);
+}
+
+.modal-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-texto {
+    margin: 0 0 16px;
+    line-height: 1.45;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
 }

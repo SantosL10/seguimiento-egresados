@@ -10,12 +10,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalUsuario = document.getElementById('modal-usuario');
     const modalUsuarioTitulo = document.getElementById('modal-usuario-titulo');
     const formUsuario = document.getElementById('form-usuario');
+    const inputMetodoUsuario = document.getElementById('metodo-usuario');
     const cerrarModalUsuario = document.getElementById('cerrar-modal-usuario');
     const cancelarModalUsuario = document.getElementById('cancelar-modal-usuario');
 
     const inputId = document.getElementById('usuario-id');
     const inputNombre = document.getElementById('usuario-nombre');
     const inputCorreo = document.getElementById('usuario-correo');
+    const campoRolContenedor = document.getElementById('campo-rol-contenedor');
     const selectUsuarioRol = document.getElementById('usuario-rol');
     const campoCarreraContenedor = document.getElementById('campo-carrera-contenedor');
     const selectCarrera = document.getElementById('usuario-carrera');
@@ -25,14 +27,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalEstado = document.getElementById('modal-estado');
     const modalEstadoTitulo = document.getElementById('modal-estado-titulo');
     const modalEstadoMensaje = document.getElementById('modal-estado-mensaje');
+    const formEstado = document.getElementById('form-estado');
     const cerrarModalEstado = document.getElementById('cerrar-modal-estado');
     const cancelarModalEstado = document.getElementById('cancelar-modal-estado');
-    const btnConfirmarEstado = document.getElementById('confirmar-cambio-estado');
-
-    let filaObjetivoEstado = null;
-    let accionObjetivoEstado = null;
 
     const normalizar = (texto) => (texto || '').toString().trim().toLowerCase();
+
+    const obtenerClaveRolSeleccionado = () => {
+        const opcion = selectUsuarioRol?.selectedOptions?.[0];
+        return opcion?.dataset?.clave || '';
+    };
 
     const aplicarFiltros = () => {
         const texto = normalizar(inputBusqueda?.value);
@@ -62,19 +66,36 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const alternarCampoCarrera = () => {
-        const esJefeCarrera = selectUsuarioRol?.value === 'Jefe de carrera';
+        const esJefeCarrera = obtenerClaveRolSeleccionado() === 'jefe_carrera';
+
         if (campoCarreraContenedor) {
             campoCarreraContenedor.hidden = !esJefeCarrera;
         }
-        if (!esJefeCarrera && selectCarrera) {
-            selectCarrera.value = '';
+
+        if (selectCarrera) {
+            selectCarrera.required = esJefeCarrera;
+            selectCarrera.disabled = !esJefeCarrera;
+            if (!esJefeCarrera) {
+                selectCarrera.value = '';
+            }
         }
     };
 
     const abrirModalCrear = () => {
         formUsuario?.reset();
         if (inputId) inputId.value = '';
+        if (inputMetodoUsuario) inputMetodoUsuario.value = 'POST';
+        if (formUsuario && formUsuario.dataset.storeUrl) {
+            formUsuario.action = formUsuario.dataset.storeUrl;
+        }
         if (modalUsuarioTitulo) modalUsuarioTitulo.textContent = 'Nuevo usuario';
+
+        if (campoRolContenedor) campoRolContenedor.hidden = false;
+        if (selectUsuarioRol) {
+            selectUsuarioRol.required = true;
+            selectUsuarioRol.disabled = false;
+        }
+
         if (labelPassword) labelPassword.textContent = 'Contraseña';
         if (inputPassword) inputPassword.required = true;
         alternarCampoCarrera();
@@ -84,14 +105,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const abrirModalEditar = (fila) => {
         formUsuario?.reset();
-        if (inputId) inputId.value = fila.dataset.id || '';
+
+        const id = fila.dataset.id || '';
+        const rolId = fila.dataset.rolId || '';
+        const rolClave = fila.dataset.rolClave || '';
+        const esAdmin = rolClave === 'administrador';
+
+        if (inputId) inputId.value = id;
+        if (inputMetodoUsuario) inputMetodoUsuario.value = 'PUT';
+        if (formUsuario && formUsuario.dataset.updateBaseUrl && id) {
+            formUsuario.action = `${formUsuario.dataset.updateBaseUrl}/${id}`;
+        }
         if (inputNombre) inputNombre.value = fila.dataset.nombre || '';
         if (inputCorreo) inputCorreo.value = fila.dataset.correo || '';
-        if (selectUsuarioRol) selectUsuarioRol.value = fila.dataset.rol || '';
-        alternarCampoCarrera();
-        if (selectCarrera && fila.dataset.rol === 'Jefe de carrera') {
-            selectCarrera.value = fila.dataset.carrera || '';
+
+        if (esAdmin) {
+            if (campoRolContenedor) campoRolContenedor.hidden = true;
+            if (selectUsuarioRol) {
+                selectUsuarioRol.required = false;
+                selectUsuarioRol.disabled = true;
+                selectUsuarioRol.value = '';
+            }
+            if (campoCarreraContenedor) campoCarreraContenedor.hidden = true;
+            if (selectCarrera) {
+                selectCarrera.required = false;
+                selectCarrera.disabled = true;
+                selectCarrera.value = '';
+            }
+        } else {
+            if (campoRolContenedor) campoRolContenedor.hidden = false;
+            if (selectUsuarioRol) {
+                selectUsuarioRol.required = true;
+                selectUsuarioRol.disabled = false;
+                selectUsuarioRol.value = rolId;
+            }
+            alternarCampoCarrera();
+
+            if (selectCarrera && rolClave === 'jefe_carrera') {
+                selectCarrera.value = fila.dataset.carreraId || '';
+            }
         }
+
         if (modalUsuarioTitulo) modalUsuarioTitulo.textContent = 'Editar usuario';
         if (labelPassword) labelPassword.textContent = 'Nueva contraseña (opcional)';
         if (inputPassword) inputPassword.required = false;
@@ -123,11 +177,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const fila = btn.closest('tr[data-id]');
             if (!fila) return;
 
-            filaObjetivoEstado = fila;
-            accionObjetivoEstado = btn.dataset.accion;
-
+            const id = fila.dataset.id || '';
+            const accion = btn.dataset.accion;
             const nombre = fila.dataset.nombre || 'este usuario';
-            if (accionObjetivoEstado === 'baja') {
+
+            if (formEstado && formEstado.dataset.estadoBaseUrl && id) {
+                formEstado.action = `${formEstado.dataset.estadoBaseUrl}/${id}/estado`;
+            }
+
+            if (accion === 'baja') {
                 if (modalEstadoTitulo) modalEstadoTitulo.textContent = 'Dar de baja usuario';
                 if (modalEstadoMensaje) {
                     modalEstadoMensaje.textContent = `¿Deseas dar de baja a ${nombre}? El usuario dejará de tener acceso al sistema.`;
@@ -148,35 +206,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     [cerrarModalEstado, cancelarModalEstado].forEach((btn) => {
-        btn?.addEventListener('click', () => {
-            filaObjetivoEstado = null;
-            accionObjetivoEstado = null;
-            cerrarModal(modalEstado);
-        });
-    });
-
-    btnConfirmarEstado?.addEventListener('click', () => {
-        // Por ahora solo cierra el modal y limpia la selección en UI;
-        // la actualización real se conectará cuando entremos al controlador y base de datos.
-        filaObjetivoEstado = null;
-        accionObjetivoEstado = null;
-        cerrarModal(modalEstado);
-    });
-
-    formUsuario?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        // Interacción frontend lista; el envío real al backend se conecta en el siguiente paso.
-        cerrarModal(modalUsuario);
+        btn?.addEventListener('click', () => cerrarModal(modalEstado));
     });
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (modalUsuario && !modalUsuario.hidden) cerrarModal(modalUsuario);
-            if (modalEstado && !modalEstado.hidden) {
-                filaObjetivoEstado = null;
-                accionObjetivoEstado = null;
-                cerrarModal(modalEstado);
-            }
+            if (modalEstado && !modalEstado.hidden) cerrarModal(modalEstado);
         }
     });
 });
