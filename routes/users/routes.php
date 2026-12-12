@@ -3,7 +3,7 @@
 use App\Http\Controllers\Admin\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'rol:administrador'])
+Route::middleware(['rol:administrador'])
     ->prefix('panel')
     ->name('admin.')
     ->group(function () {

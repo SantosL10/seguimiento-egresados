@@ -42,6 +42,20 @@ CREATE TABLE usuarios (
   CONSTRAINT fk_usuarios_carrera FOREIGN KEY (carrera_id) REFERENCES carreras (id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE codigo_verificacion (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  usuario_id INT UNSIGNED NULL,
+  correo VARCHAR(120) NOT NULL,
+  codigo VARCHAR(255) NOT NULL,
+  expira_en DATETIME NOT NULL,
+  usado TINYINT(1) NOT NULL DEFAULT 0,
+  creado_en TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_codigo_verificacion_correo (correo),
+  KEY idx_codigo_verificacion_usuario (usuario_id),
+  CONSTRAINT fk_codigo_verificacion_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE areas_aplicacion (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   carrera_id INT UNSIGNED NOT NULL,

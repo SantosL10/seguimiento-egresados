@@ -17,14 +17,14 @@
         <h1 class="autenticacion__titulo">Seguimiento de egresados</h1>
         <p class="autenticacion__subtitulo">Instituto Tecnológico Superior de Ciudad Constitución</p>
 
-        <form class="autenticacion__formulario" method="POST" action="#">
+        <form class="autenticacion__formulario" method="POST" action="{{ route('login.store') }}">
             @csrf
             <div class="campo">
                 <label class="campo__etiqueta" for="correo">Correo</label>
-                <input class="campo__entrada" id="correo" name="email" type="email"
-                       value="{{ old('email') }}" placeholder="correo@ejemplo.com"
+                <input class="campo__entrada" id="correo" name="correo" type="email"
+                       value="{{ old('correo') }}" placeholder="correo@ejemplo.com"
                        autocomplete="username" required autofocus>
-                @error('email')<p class="campo__error">{{ $message }}</p>@enderror
+                @error('correo')<p class="campo__error">{{ $message }}</p>@enderror
             </div>
 
             <div class="campo">
@@ -45,6 +45,7 @@
                         </svg>
                     </button>
                 </div>
+                @error('password')<p class="campo__error">{{ $message }}</p>@enderror
                 <a class="autenticacion__enlace" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
             </div>
 

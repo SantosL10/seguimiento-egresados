@@ -41,7 +41,7 @@
                 @endforeach
             @endforeach
 
-            <form class="menu__salir" method="POST" action="#">
+            <form class="menu__salir" method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button class="menu__enlace menu__enlace--boton" type="submit">Cerrar sesión</button>
             </form>
