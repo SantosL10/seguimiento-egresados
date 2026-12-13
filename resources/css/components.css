@@ -61,13 +61,20 @@
 
 .alerta-banner.visible {
     display: flex;
+    overflow: hidden;
     animation: mostrarYDesaparecerBanner 10s ease forwards;
 }
 
+.alerta-banner::before,
 .alerta-banner i {
-    font-size: 1.2rem;
-    color: #ea580c;
+    content: "";
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'/%3E%3Cline x1='12' y1='9' x2='12' y2='13'/%3E%3Cline x1='12' y1='17' x2='12.01' y2='17'/%3E%3C/svg%3E");
 }
 
 .alerta-banner.alerta-exito {
@@ -76,26 +83,51 @@
     color: #14532d;
 }
 
+.alerta-banner.alerta-exito::before,
 .alerta-banner.alerta-exito i {
-    color: #16a34a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8.5 12.5l2.5 2.5 4.5-5'/%3E%3C/svg%3E");
 }
 
 @keyframes mostrarYDesaparecerBanner {
     0% {
         opacity: 0;
         transform: translateY(-6px);
+        max-height: 140px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
     }
     4% {
         opacity: 1;
         transform: translateY(0);
+        max-height: 140px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
     }
     95% {
         opacity: 1;
         transform: translateY(0);
+        max-height: 140px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+    }
+    99% {
+        opacity: 0;
+        transform: translateY(-6px);
+        max-height: 140px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
     }
     100% {
         opacity: 0;
         transform: translateY(-6px);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-bottom: 0;
     }
 }
 

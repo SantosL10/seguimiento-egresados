@@ -13,19 +13,24 @@
         <h1 class="autenticacion__titulo">Restablecer contraseña</h1>
         <p class="autenticacion__subtitulo">Ingresa el código enviado a tu correo y define tu nueva contraseña.</p>
 
+        @if ($errors->any())
+            <div class="alerta-banner visible" role="alert">
+                <span>{{ $errors->first() }}</span>
+            </div>
+        @elseif (session('status'))
+            <div class="alerta-banner alerta-exito visible" role="status">
+                <span>{{ session('status') }}</span>
+            </div>
+        @endif
+
         <form class="autenticacion__formulario" method="POST" action="{{ route('password.update') }}">
             @csrf
-
-            @if (session('status'))
-                <p class="campo__exito">{{ session('status') }}</p>
-            @endif
 
             <div class="campo">
                 <label class="campo__etiqueta" for="correo">Correo</label>
                 <input class="campo__entrada" id="correo" name="correo" type="email"
                        value="{{ old('correo', $correo) }}" placeholder="correo@ejemplo.com"
                        autocomplete="username" required>
-                @error('correo')<p class="campo__error">{{ $message }}</p>@enderror
             </div>
 
             <div class="campo">
@@ -33,14 +38,12 @@
                 <input class="campo__entrada" id="codigo" name="codigo" type="text"
                        inputmode="numeric" maxlength="6" pattern="[0-9]{6}"
                        value="{{ old('codigo') }}" placeholder="123456" required autofocus>
-                @error('codigo')<p class="campo__error">{{ $message }}</p>@enderror
             </div>
 
             <div class="campo">
                 <label class="campo__etiqueta" for="password">Nueva contraseña</label>
                 <input class="campo__entrada" id="password" name="password" type="password"
                        placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
-                @error('password')<p class="campo__error">{{ $message }}</p>@enderror
             </div>
 
             <div class="campo">

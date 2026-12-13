@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Seguimiento de egresados') | ITSCC</title>
-    @vite('resources/css/base.css')
+    @vite(['resources/css/base.css', 'resources/css/components.css'])
     @stack('estilos')
 </head>
 <body>

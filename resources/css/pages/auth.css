@@ -70,3 +70,49 @@
 }
 
 .campo__error { margin: 0; font-size: 0.8125rem; color: var(--color-error); }
+
+.autenticacion__tarjeta .alerta-banner {
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.autenticacion__tarjeta .alerta-banner.visible {
+    animation: mostrarYDesaparecerBannerAuth 10s ease forwards;
+}
+
+@keyframes mostrarYDesaparecerBannerAuth {
+    0% {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    4% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    95% {
+        opacity: 1;
+        transform: translateY(0);
+        max-height: 140px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    99% {
+        opacity: 0;
+        transform: translateY(-6px);
+        max-height: 140px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-6px);
+        max-height: 0;
+        margin-top: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        overflow: hidden;
+    }
+}
