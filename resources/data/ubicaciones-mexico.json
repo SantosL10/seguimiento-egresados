@@ -1,0 +1,70 @@
+{
+  "Aguascalientes": {},
+  "Baja California": {},
+  "Baja California Sur": {
+    "Comondú": [
+      "Ciudad Constitución",
+      "Puerto San Carlos",
+      "Puerto Adolfo López Mateos",
+      "Villa Morelos",
+      "Villa Ignacio Zaragoza",
+      "Ciudad Insurgentes"
+    ],
+    "La Paz": [
+      "La Paz",
+      "Todos Santos",
+      "El Sargento",
+      "Los Planes",
+      "El Centenario",
+      "Chametla"
+    ],
+    "Loreto": [
+      "Loreto",
+      "Puerto Agua Verde",
+      "San Javier"
+    ],
+    "Los Cabos": [
+      "San José del Cabo",
+      "Cabo San Lucas",
+      "Miraflores",
+      "Santiago",
+      "La Ribera"
+    ],
+    "Mulegé": [
+      "Santa Rosalía",
+      "Guerrero Negro",
+      "Heroica Mulegé",
+      "Bahía Tortugas",
+      "Villa Alberto Andrés Alvarado Arámburo"
+    ]
+  },
+  "Campeche": {},
+  "Chiapas": {},
+  "Chihuahua": {},
+  "Ciudad de México": {},
+  "Coahuila": {},
+  "Colima": {},
+  "Durango": {},
+  "Estado de México": {},
+  "Guanajuato": {},
+  "Guerrero": {},
+  "Hidalgo": {},
+  "Jalisco": {},
+  "Michoacán": {},
+  "Morelos": {},
+  "Nayarit": {},
+  "Nuevo León": {},
+  "Oaxaca": {},
+  "Puebla": {},
+  "Querétaro": {},
+  "Quintana Roo": {},
+  "San Luis Potosí": {},
+  "Sinaloa": {},
+  "Sonora": {},
+  "Tabasco": {},
+  "Tamaulipas": {},
+  "Tlaxcala": {},
+  "Veracruz": {},
+  "Yucatán": {},
+  "Zacatecas": {}
+}
