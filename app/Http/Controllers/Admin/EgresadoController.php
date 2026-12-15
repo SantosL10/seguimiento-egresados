@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -21,7 +22,7 @@ class EgresadoController extends Controller
 
     public function mostrar(Request $request): View
     {
-        $carreras = Carrera::orderBy('nombre')->get(['id', 'nombre']);
+        $carreras = Carrera::orderBy('nombre')->get(['id', 'clave', 'nombre']);
 
         $egresados = Egresado::query()
             ->with(['carrera:id,nombre', 'ubicacionActual'])
@@ -43,6 +44,9 @@ class EgresadoController extends Controller
             'sectores' => Ubicacion::SECTORES,
             'instituciones' => Ubicacion::INSTITUCIONES,
             'perfiles' => Ubicacion::PERFILES,
+            'especialidades' => $carreras->mapWithKeys(fn ($c) => [
+                $c->id => config('especialidades.' . Str::before((string) $c->clave, '-'), []),
+            ])->all(),
         ]);
     }
 
@@ -99,25 +103,14 @@ class EgresadoController extends Controller
         );
     }
 
-    private function limpiarTexto(?string $valor): ?string
-    {
-        $limpio = trim((string) $valor);
-
-        return $limpio !== '' ? $limpio : null;
-    }
-
     private function normalizar(Request $request): void
     {
-        $curp = $this->limpiarTexto($request->input('curp'));
+        $curp = strtoupper(preg_replace('/\s+/', '', (string) $request->input('curp')));
 
         $request->merge([
-            'no_control' => $this->limpiarTexto($request->input('no_control')),
-            'nombre' => $this->limpiarTexto($request->input('nombre')),
-            'curp' => $curp ? strtoupper($curp) : null,
-            'domicilio' => $this->limpiarTexto($request->input('domicilio')),
-            'estado' => $this->limpiarTexto($request->input('estado')),
-            'municipio' => $this->limpiarTexto($request->input('municipio')),
-            'ciudad' => $this->limpiarTexto($request->input('ciudad')),
+            'no_control' => trim((string) $request->input('no_control')),
+            'nombre' => trim((string) $request->input('nombre')),
+            'curp' => $curp !== '' ? $curp : null,
         ]);
     }
 
@@ -128,7 +121,7 @@ class EgresadoController extends Controller
             'no_control' => ['required', 'string', 'max:20', Rule::unique('egresados', 'no_control')->ignore($ignorarId)],
             'nombre' => ['required', 'string', 'max:150'],
             'fecha_nacimiento' => ['nullable', 'date', 'before_or_equal:today'],
-            'curp' => ['nullable', 'string', 'size:18', Rule::unique('egresados', 'curp')->ignore($ignorarId)],
+            'curp' => ['bail', 'nullable', 'string', 'size:18', 'regex:' . Egresado::CURP_REGEX, Rule::unique('egresados', 'curp')->ignore($ignorarId)],
             'sexo' => ['nullable', Rule::in(Egresado::SEXOS)],
             'estado_civil' => ['nullable', Rule::in(Egresado::ESTADOS_CIVILES)],
             'domicilio' => ['nullable', 'string', 'max:200'],
@@ -136,7 +129,23 @@ class EgresadoController extends Controller
             'municipio' => ['nullable', 'string', 'max:80'],
             'estado' => ['nullable', 'string', 'max:80'],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'especialidad' => ['nullable', 'string', 'max:100'],
+            'especialidad' => ['nullable', 'string', 'max:100', function ($atributo, $valor, $fallar) use ($ignorarId) {
+                if ($valor === null || $valor === '') {
+                    return;
+                }
+
+                $clave = Carrera::whereKey(request()->integer('carrera_id'))->value('clave');
+                $permitidas = config('especialidades.' . Str::before((string) $clave, '-'), []);
+
+                // Se permite conservar la especialidad que el egresado ya tenía guardada
+                $actual = $ignorarId
+                    ? Egresado::whereKey($ignorarId)->value('especialidad')
+                    : null;
+
+                if (! in_array($valor, $permitidas, true) && $valor !== $actual) {
+                    $fallar('La especialidad no corresponde a la carrera seleccionada.');
+                }
+            }],
             'fecha_egreso' => ['nullable', 'date'],
             'titulado' => ['nullable', Rule::in(['0', '1'])],
             'dominio_ingles' => ['nullable', 'integer', 'between:0,100'],
@@ -165,6 +174,7 @@ class EgresadoController extends Controller
             'between' => 'El campo :attribute debe estar entre :min y :max.',
             'date' => 'El campo :attribute no es una fecha válida.',
             'before_or_equal' => 'El campo :attribute no puede ser una fecha futura.',
+            'curp.regex' => 'La CURP no tiene un formato válido. Revisa que esté completa y sin espacios.',
         ];
     }
 

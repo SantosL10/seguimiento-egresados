@@ -25,13 +25,14 @@
         </div>
     @endif
 
-    @if ($errors->any())
+    {{-- Los errores del formulario se muestran dentro del modal, no aquí --}}
+    @if ($errors->any() && ! old('_modo'))
         <div class="alerta-banner visible" role="alert">
             <span>{{ $errors->first() }}</span>
         </div>
     @endif
 
-<section class="tarjeta egresados-barra">
+    <section class="tarjeta egresados-barra">
         <form
             id="form-filtros-egresados"
             class="egresados-barra__filtros"
@@ -159,7 +160,6 @@
                     <tr id="fila-sin-coincidencias" hidden>
                         <td class="tabla__vacia" colspan="6">No se encontraron egresados con esos filtros.</td>
                     </tr>
-                    
                 </tbody>
             </table>
         </div>
@@ -174,6 +174,9 @@
                 <h2 class="modal-titulo" id="modal-egresado-titulo">Nuevo egresado</h2>
                 <button type="button" class="modal-cerrar" id="cerrar-modal-egresado" aria-label="Cerrar">&times;</button>
             </div>
+
+            {{-- Aquí se muestran los errores de validación --}}
+            <div class="modal-errores" id="modal-egresado-errores" role="alert" hidden></div>
 
             <form
                 id="form-egresado"
@@ -275,7 +278,9 @@
                 <div class="egresado-grid">
                     <div class="modal-campo">
                         <label for="egresado-especialidad">Especialidad</label>
-                        <input type="text" id="egresado-especialidad" name="especialidad" class="campo-texto" maxlength="100">
+                        <select id="egresado-especialidad" name="especialidad" class="campo-select">
+                            <option value="">Primero elige una carrera</option>
+                        </select>
                     </div>
 
                     <div class="modal-campo">
@@ -416,8 +421,12 @@
         </div>
     </div>
 
-    {{-- Si la validación falló, se reabre el formulario con lo que se escribió --}}
+    {{-- Si la validación falló, se reabre el formulario con lo que se escribió y sus errores --}}
     @if ($errors->any() && old('_modo'))
         <script type="application/json" id="egresado-old">@json(collect(old())->except('_token'))</script>
+        <script type="application/json" id="egresado-errores">@json(['mensajes' => $errors->all(), 'campos' => $errors->keys()])</script>
     @endif
+
+    {{-- Especialidades disponibles por carrera (las usa admin-graduates.js) --}}
+    <script type="application/json" id="especialidades-por-carrera">@json($especialidades)</script>
 @endsection

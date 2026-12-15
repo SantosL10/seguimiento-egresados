@@ -350,3 +350,31 @@ a.paginacion__item:hover {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Errores de validación dentro del modal */
+.modal-errores {
+    margin: 0 0 14px;
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    color: #2b2118;
+    background: #fff3eb;
+    border-left: 4px solid #ea580c;
+    border-radius: 8px;
+}
+
+.modal-errores__titulo {
+    margin: 0 0 6px;
+    font-weight: 600;
+}
+
+.modal-errores ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.campo-texto.campo-invalido,
+.campo-select.campo-invalido {
+    border-color: #dc2626;
+    outline: 2px solid rgba(220, 38, 38, 0.2);
+}

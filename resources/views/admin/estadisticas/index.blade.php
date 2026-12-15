@@ -38,15 +38,15 @@
             Exportar reporte
         </a>
     </section>
-
+    <!--
     <p class="stats-nota">
         Se muestra el último registro capturado de cada programa y plan.
-    </p>
+    </p>-->
 
     <section class="stats-kpis">
         <article class="tarjeta stats-kpi">
             <span class="stats-kpi__valor">{{ $resumen['total_egresados'] }}</span>
-            <span class="stats-kpi__etiqueta">Egresados registrados</span>
+            <span class="stats-kpi__etiqueta">Egresados contabilizados</span>
         </article>
 
         <article class="tarjeta stats-kpi">

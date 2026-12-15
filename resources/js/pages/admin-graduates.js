@@ -17,17 +17,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const campoModo = porId('modo-egresado');
     const campoId = porId('egresado-id');
     const campoCurp = porId('egresado-curp');
+    const cajaErrores = porId('modal-egresado-errores');
 
     const selectEstado = porId('egresado-estado');
     const selectMunicipio = porId('egresado-municipio');
     const selectCiudad = porId('egresado-ciudad');
+
+    // Especialidad: depende de la carrera elegida en el formulario
+    const selectCarreraFormulario = porId('egresado-carrera');
+    const selectEspecialidad = porId('egresado-especialidad');
+    const especialidadesPorCarrera = JSON.parse(
+        porId('especialidades-por-carrera')?.textContent || '{}'
+    );
 
     const modalFicha = porId('modal-ficha');
     const tituloFicha = porId('modal-ficha-titulo');
     const insigniaVerificado = porId('ficha-verificado');
 
     const CAMPOS_PORCENTAJE = ['dominio_ingles', 'dominio_otro_idioma', 'manejo_paqueteria'];
-    const CAMPOS_UBICACION = new Set(['estado', 'municipio', 'ciudad']);
+    // Campos cuyas opciones se arman por código (no se llenan con el .value directo)
+    const CAMPOS_DINAMICOS = new Set(['estado', 'municipio', 'ciudad', 'especialidad']);
 
     const normalizar = (texto) => (texto || '').toString().trim().toLowerCase();
 
@@ -36,6 +45,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const datosDeFila = (elemento) =>
         JSON.parse(elemento.closest('tr[data-egresado]').dataset.egresado);
+
+    // Errores de validación dentro del modal
+    const limpiarErrores = () => {
+        if (cajaErrores) {
+            cajaErrores.hidden = true;
+            cajaErrores.innerHTML = '';
+        }
+
+        formulario
+            .querySelectorAll('.campo-invalido')
+            .forEach((campo) => campo.classList.remove('campo-invalido'));
+    };
+
+    const mostrarErrores = ({ mensajes = [], campos = [] } = {}) => {
+        if (cajaErrores && mensajes.length > 0) {
+            cajaErrores.innerHTML = '';
+
+            const titulo = document.createElement('p');
+            titulo.className = 'modal-errores__titulo';
+            titulo.textContent = mensajes.length === 1 ? 'Revisa este dato:' : 'Revisa estos datos:';
+
+            const lista = document.createElement('ul');
+            mensajes.forEach((mensaje) => {
+                const item = document.createElement('li');
+                item.textContent = mensaje;
+                lista.appendChild(item);
+            });
+
+            cajaErrores.append(titulo, lista);
+            cajaErrores.hidden = false;
+        }
+
+        campos.forEach((nombre) => {
+            formulario.elements[nombre]?.classList.add('campo-invalido');
+        });
+    };
 
     const rellenarSelect = (select, opciones, placeholder, valorSeleccionado = '') => {
         if (!select) return;
@@ -80,6 +125,29 @@ document.addEventListener('DOMContentLoaded', () => {
         rellenarSelect(selectCiudad, ciudades, 'Selecciona una ciudad', ciudad);
     };
 
+    // Arma las opciones de Especialidad según la carrera elegida en el formulario.
+    // Si el egresado ya tenía una especialidad que no está en la lista, se conserva.
+    const actualizarEspecialidades = (valorSeleccionado = '') => {
+        if (!selectEspecialidad) return;
+
+        const carreraId = selectCarreraFormulario?.value || '';
+        const lista = Array.isArray(especialidadesPorCarrera[carreraId])
+            ? especialidadesPorCarrera[carreraId]
+            : [];
+
+        let placeholder = 'Sin especificar';
+        if (!carreraId) {
+            placeholder = 'Primero elige una carrera';
+        } else if (lista.length === 0) {
+            placeholder = 'Esta carrera no tiene especialidades registradas';
+        }
+
+        rellenarSelect(selectEspecialidad, lista, placeholder, valorSeleccionado);
+
+        // Siempre habilitado para que se envíe vacío y se pueda limpiar el valor
+        selectEspecialidad.disabled = false;
+    };
+
     selectEstado?.addEventListener('change', () => {
         establecerUbicacion({
             estado: selectEstado.value,
@@ -94,6 +162,18 @@ document.addEventListener('DOMContentLoaded', () => {
             municipio: selectMunicipio.value,
             ciudad: '',
         });
+    });
+
+    selectCarreraFormulario?.addEventListener('change', () => {
+        actualizarEspecialidades('');
+    });
+
+    // Al corregir un campo se le quita el borde rojo
+    formulario?.addEventListener('input', (evento) => {
+        evento.target.classList?.remove('campo-invalido');
+    });
+    formulario?.addEventListener('change', (evento) => {
+        evento.target.classList?.remove('campo-invalido');
     });
 
     const aplicarFiltros = () => {
@@ -123,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const llenarFormulario = (datos) => {
         Object.entries(datos).forEach(([nombre, valor]) => {
-            if (CAMPOS_UBICACION.has(nombre)) return;
+            if (CAMPOS_DINAMICOS.has(nombre)) return;
             const campo = formulario.elements[nombre];
             if (!campo || valor === null || valor === undefined || valor === '') return;
             campo.value = valor;
@@ -134,11 +214,16 @@ document.addEventListener('DOMContentLoaded', () => {
             municipio: datos.municipio || '',
             ciudad: datos.ciudad || '',
         });
+
+        // La carrera ya quedó asignada arriba, así que ahora sí se arma la lista
+        actualizarEspecialidades(datos.especialidad || '');
     };
 
     const abrirCrear = () => {
+        limpiarErrores();
         formulario.reset();
         establecerUbicacion({ estado: '', municipio: '', ciudad: '' });
+        actualizarEspecialidades();
         formulario.action = formulario.dataset.storeUrl;
         campoMetodo.value = 'POST';
         campoModo.value = 'crear';
@@ -149,6 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const abrirEditar = (datos) => {
+        limpiarErrores();
         formulario.reset();
         llenarFormulario(datos);
         formulario.action = `${formulario.dataset.updateBaseUrl}/${datos.id}`;
@@ -238,6 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     establecerUbicacion({ estado: '', municipio: '', ciudad: '' });
+    actualizarEspecialidades();
 
     // Reabre el formulario con lo capturado cuando la validación falló
     const bloqueAnterior = porId('egresado-old');
@@ -249,6 +336,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             abrirCrear();
             llenarFormulario(anterior);
+        }
+
+        // Muestra los errores dentro del modal y marca los campos
+        const bloqueErrores = porId('egresado-errores');
+        if (bloqueErrores) {
+            mostrarErrores(JSON.parse(bloqueErrores.textContent));
         }
     }
 
