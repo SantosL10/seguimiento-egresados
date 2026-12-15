@@ -103,6 +103,34 @@ CREATE TABLE egresados (
   CONSTRAINT ck_egresados_paqueteria CHECK (manejo_paqueteria IS NULL OR manejo_paqueteria BETWEEN 0 AND 100)
 ) ENGINE=InnoDB;
 
+CREATE TABLE seguimiento_etapa1 (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  carrera_id INT UNSIGNED NOT NULL,
+  capturado_por INT UNSIGNED NOT NULL,
+  anio SMALLINT UNSIGNED NOT NULL,
+  plan VARCHAR(10) NOT NULL,
+  nivel VARCHAR(20) NOT NULL DEFAULT 'Licenciatura',
+  sector_educativo INT UNSIGNED NOT NULL DEFAULT 0,
+  sector_primario INT UNSIGNED NOT NULL DEFAULT 0,
+  sector_secundario INT UNSIGNED NOT NULL DEFAULT 0,
+  sector_terciario INT UNSIGNED NOT NULL DEFAULT 0,
+  institucion_publica INT UNSIGNED NOT NULL DEFAULT 0,
+  institucion_privada INT UNSIGNED NOT NULL DEFAULT 0,
+  perfil_si INT UNSIGNED NOT NULL DEFAULT 0,
+  perfil_no INT UNSIGNED NOT NULL DEFAULT 0,
+  perfil_parcial INT UNSIGNED NOT NULL DEFAULT 0,
+  estudiantes INT UNSIGNED NOT NULL DEFAULT 0,
+  sin_empleo INT UNSIGNED NOT NULL DEFAULT 0,
+  sin_ubicar INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_etapa1_carrera_plan_anio (carrera_id, plan, nivel, anio),
+  KEY idx_etapa1_capturado_por (capturado_por),
+  CONSTRAINT fk_etapa1_carrera FOREIGN KEY (carrera_id) REFERENCES carreras (id),
+  CONSTRAINT fk_etapa1_capturista FOREIGN KEY (capturado_por) REFERENCES usuarios (id)
+) ENGINE=InnoDB;
+
 CREATE TABLE ubicaciones (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   egresado_id INT UNSIGNED NOT NULL,

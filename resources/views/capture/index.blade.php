@@ -11,197 +11,196 @@
 @endpush
 
 @section('contenido')
+    @php
+        $camposSector = [
+            'sector_educativo' => 'Sector — Educativo',
+            'sector_primario' => 'Sector — Primario',
+            'sector_secundario' => 'Sector — Secundario',
+            'sector_terciario' => 'Sector — Terciario',
+        ];
+
+        $camposPaso2 = $camposSector + [
+            'institucion_publica' => 'Institución — Pública',
+            'institucion_privada' => 'Institución — Privada',
+            'perfil_si' => 'A su perfil — Sí',
+            'perfil_no' => 'A su perfil — No',
+            'perfil_parcial' => 'A su perfil — Parcial',
+        ];
+
+        $camposPaso3 = [
+            'estudiantes' => 'Estudiantes',
+            'sin_empleo' => 'Sin empleo',
+            'sin_ubicar' => 'Sin ubicar',
+        ];
+    @endphp
+
     <h1 class="pagina__titulo">Encuesta de seguimiento de egresados (Etapa 1)</h1>
 
-    <section class="tarjeta pasos-tarjeta" aria-label="Progreso de captura">
-        <div class="pasos-lista">
-            <button type="button" class="paso-pildora paso-pildora--activo" data-paso="1">
-                1. Plan y programa
-            </button>
-            <button type="button" class="paso-pildora" data-paso="2">
-                2. Sector, institución y perfil
-            </button>
-            <button type="button" class="paso-pildora" data-paso="3">
-                3. Situaciones y totales
-            </button>
+    @if (session('exito'))
+        <div class="alerta-banner alerta-exito visible" role="status">
+            <span>{{ session('exito') }}</span>
         </div>
-        <div class="pasos-progreso">
-            <div class="pasos-progreso__barra" id="barra-progreso" style="width: 33.33%;"></div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alerta-banner visible" role="alert">
+            <span>{{ $errors->first() }}</span>
         </div>
-    </section>
+    @endif
 
-    <form id="form-encuesta-etapa1" action="#" method="POST">
-        @csrf
-
-        {{-- Paso 1: Identificación del Plan, Programa y Nivel --}}
-        <section class="tarjeta captura-seccion captura-seccion--activa" data-paso-contenido="1">
-            <h2 class="tarjeta__titulo">Plan, programa y nivel académico</h2>
-
-            <div class="captura-grid">
-                <div class="captura-campo">
-                    <label for="plan">Plan</label>
-                    <select id="plan" name="plan">
-                        <option value="">Selecciona un plan</option>
-                        <option value="2004">2004</option>
-                        <option value="2010">2010</option>
-                    </select>
-                </div>
-
-                <div class="captura-campo">
-                    <label for="nivel">Nivel</label>
-                    <select id="nivel" name="nivel">
-                        <option value="">Selecciona el nivel</option>
-                        <option value="Licenciatura" selected>Licenciatura</option>
-                        <option value="Posgrado">Posgrado</option>
-                    </select>
-                </div>
-
-                <div class="captura-campo captura-campo--completo">
-                    <label for="programa">Programa</label>
-                    <select id="programa" name="programa">
-                        <option value="">Selecciona un programa</option>
-                        <option value="INGENIERÍA EN GESTIÓN EMPRESARIAL-IGEM-2009-201">INGENIERÍA EN GESTIÓN EMPRESARIAL-IGEM-2009-201</option>
-                        <option value="ARQUITECTURA-ARQU-2010-204">ARQUITECTURA-ARQU-2010-204</option>
-                        <option value="INGENIERÍA ELECTROMECÁNICA-IEME-2010-210">INGENIERÍA ELECTROMECÁNICA-IEME-2010-210</option>
-                        <option value="GASTRONOMÍA-GAST-2010-215">GASTRONOMÍA-GAST-2010-215</option>
-                        <option value="INGENIERÍA EN INDUSTRIAS ALIMENTARIAS-IIAL-2010-219">INGENIERÍA EN INDUSTRIAS ALIMENTARIAS-IIAL-2010-219</option>
-                        <option value="INGENIERÍA EN SISTEMAS COMPUTACIONALES-ISIC-2010-224">INGENIERÍA EN SISTEMAS COMPUTACIONALES-ISIC-2010-224</option>
-                        <option value="INGENIERÍA INDUSTRIAL-IIND-2010-227">INGENIERÍA INDUSTRIAL-IIND-2010-227</option>
-                        <option value="LICENCIATURA EN ADMINISTRACIÓN-LADM-2010-234">LICENCIATURA EN ADMINISTRACIÓN-LADM-2010-234</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="captura-acciones">
-                <button type="button" class="boton boton--secundario" data-ir-paso="anterior" disabled>
-                    Anterior
+    @if ($carreras->isEmpty())
+        <section class="tarjeta">
+            <p>Tu usuario no tiene una carrera asignada. Contacta al administrador.</p>
+        </section>
+    @else
+        <section class="tarjeta pasos-tarjeta" aria-label="Progreso de captura">
+            <div class="pasos-lista">
+                <button type="button" class="paso-pildora paso-pildora--activo" data-paso="1">
+                    1. Plan y programa
                 </button>
-
-                <div class="captura-acciones__derecha">
-                    <button type="button" class="boton boton--secundario" id="btn-guardar-avance">
-                        Guardar avance
-                    </button>
-                    <button type="button" class="boton boton--primario" data-ir-paso="siguiente">
-                        Siguiente
-                    </button>
-                </div>
+                <button type="button" class="paso-pildora" data-paso="2">
+                    2. Sector, institución y perfil
+                </button>
+                <button type="button" class="paso-pildora" data-paso="3">
+                    3. Situaciones y totales
+                </button>
+            </div>
+            <div class="pasos-progreso">
+                <div class="pasos-progreso__barra" id="barra-progreso" style="width: 33.33%;"></div>
             </div>
         </section>
 
-        {{-- Paso 2: Conteos de Sector, Institución y A su perfil --}}
-        <section class="tarjeta captura-seccion" data-paso-contenido="2" hidden>
-            <h2 class="tarjeta__titulo">Sector, institución y afinidad al perfil</h2>
+        <form id="form-encuesta-etapa1" action="{{ route('encuesta.store') }}" method="POST">
+            @csrf
 
-            <div class="captura-grid">
-                <div class="captura-campo">
-                    <label for="sector_educativo">Sector — Educativo</label>
-                    <input id="sector_educativo" name="sector_educativo" type="number" min="0" value="0" class="js-conteo-ubicados">
+            {{-- Paso 1: Plan, programa y nivel --}}
+            <section class="tarjeta captura-seccion captura-seccion--activa" data-paso-contenido="1">
+                <h2 class="tarjeta__titulo">Plan, programa y nivel académico</h2>
+
+                <div class="captura-grid">
+                    <div class="captura-campo">
+                        <label for="anio">Año de seguimiento</label>
+                        <input id="anio" name="anio" type="number" min="2000" max="{{ $anioActual + 1 }}"
+                               value="{{ old('anio', $anioActual) }}" required>
+                    </div>
+
+                    <div class="captura-campo">
+                        <label for="plan">Plan</label>
+                        <select id="plan" name="plan" required>
+                            <option value="">Selecciona un plan</option>
+                            @foreach (['2004', '2010'] as $plan)
+                                <option value="{{ $plan }}" @selected(old('plan') === $plan)>{{ $plan }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="captura-campo">
+                        <label for="nivel">Nivel</label>
+                        <select id="nivel" name="nivel" required>
+                            @foreach (['Licenciatura', 'Posgrado'] as $nivel)
+                                <option value="{{ $nivel }}" @selected(old('nivel', 'Licenciatura') === $nivel)>{{ $nivel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="captura-campo captura-campo--completo">
+                        <label for="programa">Programa</label>
+                        <select id="programa" name="carrera_id" required>
+                            @foreach ($carreras as $carrera)
+                                <option value="{{ $carrera->id }}" selected>
+                                    {{ mb_strtoupper($carrera->nombre) }}@if ($carrera->clave)-{{ $carrera->clave }}@endif
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
-                <div class="captura-campo">
-                    <label for="sector_primario">Sector — Primario</label>
-                    <input id="sector_primario" name="sector_primario" type="number" min="0" value="0" class="js-conteo-ubicados">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="sector_secundario">Sector — Secundario</label>
-                    <input id="sector_secundario" name="sector_secundario" type="number" min="0" value="0" class="js-conteo-ubicados">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="sector_terciario">Sector — Terciario</label>
-                    <input id="sector_terciario" name="sector_terciario" type="number" min="0" value="0" class="js-conteo-ubicados">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="institucion_publica">Institución — Pública</label>
-                    <input id="institucion_publica" name="institucion_publica" type="number" min="0" value="0">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="institucion_privada">Institución — Privada</label>
-                    <input id="institucion_privada" name="institucion_privada" type="number" min="0" value="0">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="perfil_si">A su perfil — Sí</label>
-                    <input id="perfil_si" name="perfil_si" type="number" min="0" value="0">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="perfil_no">A su perfil — No</label>
-                    <input id="perfil_no" name="perfil_no" type="number" min="0" value="0">
-                </div>
-
-                <div class="captura-campo captura-campo--completo">
-                    <label for="perfil_parcial">A su perfil — Parcial</label>
-                    <input id="perfil_parcial" name="perfil_parcial" type="number" min="0" value="0">
-                </div>
-            </div>
-
-            <div class="captura-acciones">
-                <button type="button" class="boton boton--secundario" data-ir-paso="anterior">
-                    Anterior
-                </button>
-
-                <div class="captura-acciones__derecha">
-                    <button type="button" class="boton boton--secundario" id="btn-guardar-avance-paso2">
-                        Guardar avance
+                <div class="captura-acciones">
+                    <button type="button" class="boton boton--secundario" data-ir-paso="anterior" disabled>
+                        Anterior
                     </button>
-                    <button type="button" class="boton boton--primario" data-ir-paso="siguiente">
-                        Siguiente
+
+                    <div class="captura-acciones__derecha">
+                        <button type="button" class="boton boton--primario" data-ir-paso="siguiente">
+                            Siguiente
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Paso 2: Sector, institución y afinidad al perfil --}}
+            <section class="tarjeta captura-seccion" data-paso-contenido="2" hidden>
+                <h2 class="tarjeta__titulo">Sector, institución y afinidad al perfil</h2>
+
+                <div class="captura-grid">
+                    @foreach ($camposPaso2 as $nombre => $etiqueta)
+                        <div class="captura-campo">
+                            <label for="{{ $nombre }}">{{ $etiqueta }}</label>
+                            <input
+                                id="{{ $nombre }}"
+                                name="{{ $nombre }}"
+                                type="number"
+                                min="0"
+                                value="{{ old($nombre, 0) }}"
+                                @class(['js-conteo-ubicados' => array_key_exists($nombre, $camposSector)])
+                            >
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="captura-acciones">
+                    <button type="button" class="boton boton--secundario" data-ir-paso="anterior">
+                        Anterior
                     </button>
+
+                    <div class="captura-acciones__derecha">
+                        <button type="button" class="boton boton--primario" data-ir-paso="siguiente">
+                            Siguiente
+                        </button>
+                    </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        {{-- Paso 3: Otras situaciones y Totales --}}
-        <section class="tarjeta captura-seccion" data-paso-contenido="3" hidden>
-            <h2 class="tarjeta__titulo">Estudiantes, sin empleo, sin ubicar y totales</h2>
+            {{-- Paso 3: Otras situaciones y totales --}}
+            <section class="tarjeta captura-seccion" data-paso-contenido="3" hidden>
+                <h2 class="tarjeta__titulo">Estudiantes, sin empleo, sin ubicar y totales</h2>
 
-            <div class="captura-grid">
-                <div class="captura-campo">
-                    <label for="estudiantes">Estudiantes</label>
-                    <input id="estudiantes" name="estudiantes" type="number" min="0" value="0" class="js-total-egresados">
+                <div class="captura-grid">
+                    @foreach ($camposPaso3 as $nombre => $etiqueta)
+                        <div class="captura-campo">
+                            <label for="{{ $nombre }}">{{ $etiqueta }}</label>
+                            <input id="{{ $nombre }}" name="{{ $nombre }}" type="number" min="0" value="{{ old($nombre, 0) }}">
+                        </div>
+                    @endforeach
+
+                    <div class="captura-campo">
+                        <label for="total_ubicados">Total ubicados</label>
+                        <input id="total_ubicados" type="number" value="0" readonly>
+                    </div>
+
+                    <div class="captura-campo">
+                        <label for="totales_sin_ubicar">Totales sin ubicar</label>
+                        <input id="totales_sin_ubicar" type="number" value="0" readonly>
+                    </div>
+
+                    <div class="captura-campo">
+                        <label for="total_egresados">Total egresados</label>
+                        <input id="total_egresados" type="number" value="0" readonly>
+                    </div>
                 </div>
 
-                <div class="captura-campo">
-                    <label for="sin_empleo">Sin Empleo</label>
-                    <input id="sin_empleo" name="sin_empleo" type="number" min="0" value="0" class="js-total-egresados">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="sin_ubicar">Sin Ubicar</label>
-                    <input id="sin_ubicar" name="sin_ubicar" type="number" min="0" value="0" class="js-sin-ubicar">
-                </div>
-
-                <div class="captura-campo">
-                    <label for="total_ubicados">Total Ubicados</label>
-                    <input id="total_ubicados" name="total_ubicados" type="number" value="0" readonly>
-                </div>
-
-                <div class="captura-campo">
-                    <label for="totales_sin_ubicar">Totales Sin Ubicar</label>
-                    <input id="totales_sin_ubicar" name="totales_sin_ubicar" type="number" value="0" readonly>
-                </div>
-
-                <div class="captura-campo">
-                    <label for="total_egresados">Total Egresados</label>
-                    <input id="total_egresados" name="total_egresados" type="number" value="0" readonly>
-                </div>
-            </div>
-
-            <div class="captura-acciones">
-                <button type="button" class="boton boton--secundario" data-ir-paso="anterior">
-                    Anterior
-                </button>
-
-                <div class="captura-acciones__derecha">
-                    <button type="submit" class="boton boton--primario">
-                        Guardar registro
+                <div class="captura-acciones">
+                    <button type="button" class="boton boton--secundario" data-ir-paso="anterior">
+                        Anterior
                     </button>
+
+                    <div class="captura-acciones__derecha">
+                        <button type="submit" class="boton boton--primario">
+                            Guardar registro
+                        </button>
+                    </div>
                 </div>
-            </div>
-        </section>
-    </form>
+            </section>
+        </form>
+    @endif
 @endsection

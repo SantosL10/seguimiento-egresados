@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalPasos = 3;
     let pasoActual = 1;
 
+    const formulario = document.getElementById('form-encuesta-etapa1');
     const pildoras = Array.from(document.querySelectorAll('.paso-pildora'));
     const secciones = Array.from(document.querySelectorAll('.captura-seccion'));
     const barraProgreso = document.getElementById('barra-progreso');
@@ -22,15 +23,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const recalcularTotales = () => {
         const totalUbicados = sectorInputs.reduce((acc, input) => acc + enteroSeguro(input), 0);
-        const totalSinUbicar = enteroSeguro(sinUbicarInput);
-        const estudiantes = enteroSeguro(estudiantesInput);
-        const sinEmpleo = enteroSeguro(sinEmpleoInput);
+        const totalesSinUbicar =
+            enteroSeguro(sinUbicarInput) +
+            enteroSeguro(estudiantesInput) +
+            enteroSeguro(sinEmpleoInput);
 
         if (totalUbicadosOutput) totalUbicadosOutput.value = totalUbicados;
-        if (totalesSinUbicarOutput) totalesSinUbicarOutput.value = totalSinUbicar;
-        if (totalEgresadosOutput) {
-            totalEgresadosOutput.value = totalUbicados + totalSinUbicar + estudiantes + sinEmpleo;
-        }
+        if (totalesSinUbicarOutput) totalesSinUbicarOutput.value = totalesSinUbicar;
+        if (totalEgresadosOutput) totalEgresadosOutput.value = totalUbicados + totalesSinUbicar;
     };
 
     const actualizarVistaPaso = (nuevoPaso) => {
@@ -80,6 +80,12 @@ document.addEventListener('DOMContentLoaded', () => {
             actualizarVistaPaso(pasoActual - 1);
         });
     });
+
+    // Si un campo inválido está en otro paso, se muestra ese paso para que el navegador lo señale
+    formulario?.addEventListener('invalid', (evento) => {
+        const seccion = evento.target.closest('.captura-seccion');
+        if (seccion) actualizarVistaPaso(Number(seccion.dataset.pasoContenido));
+    }, true);
 
     [...sectorInputs, sinUbicarInput, estudiantesInput, sinEmpleoInput].forEach((input) => {
         input?.addEventListener('input', recalcularTotales);
