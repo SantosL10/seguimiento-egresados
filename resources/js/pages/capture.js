@@ -1,8 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const totalPasos = 3;
+    const formulario = document.getElementById('form-encuesta-etapa1');
+    if (!formulario) {
+        return;
+    }
+
+    const totalPasos = 4;
     let pasoActual = 1;
 
-    const formulario = document.getElementById('form-encuesta-etapa1');
     const pildoras = Array.from(document.querySelectorAll('.paso-pildora'));
     const secciones = Array.from(document.querySelectorAll('.captura-seccion'));
     const barraProgreso = document.getElementById('barra-progreso');
@@ -30,6 +34,28 @@ document.addEventListener('DOMContentLoaded', () => {
         if (totalUbicadosOutput) totalUbicadosOutput.value = totalUbicados;
         if (totalesSinUbicarOutput) totalesSinUbicarOutput.value = totalesSinUbicar;
         if (totalEgresadosOutput) totalEgresadosOutput.value = totalUbicados + totalesSinUbicar;
+    };
+
+    const validarPasoActual = () => {
+        const seccionActiva = secciones.find(
+            (seccion) => Number(seccion.dataset.pasoContenido) === pasoActual
+        );
+        if (!seccionActiva) {
+            return true;
+        }
+
+        const campos = Array.from(
+            seccionActiva.querySelectorAll('input, select, textarea')
+        ).filter((campo) => !campo.disabled && !campo.readOnly && campo.type !== 'hidden');
+
+        for (const campo of campos) {
+            if (!campo.reportValidity()) {
+                campo.focus();
+                return false;
+            }
+        }
+
+        return true;
     };
 
     const actualizarVistaPaso = (nuevoPaso) => {
@@ -64,12 +90,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     pildoras.forEach((pildora) => {
         pildora.addEventListener('click', () => {
-            actualizarVistaPaso(Number(pildora.dataset.paso));
+            const destino = Number(pildora.dataset.paso);
+            if (destino > pasoActual && !validarPasoActual()) {
+                return;
+            }
+            actualizarVistaPaso(destino);
         });
     });
 
     document.querySelectorAll('[data-ir-paso="siguiente"]').forEach((btn) => {
         btn.addEventListener('click', () => {
+            if (!validarPasoActual()) {
+                return;
+            }
             actualizarVistaPaso(pasoActual + 1);
         });
     });
@@ -81,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Si un campo inválido está en otro paso, se muestra ese paso para que el navegador lo señale
-    formulario?.addEventListener('invalid', (evento) => {
+    formulario.addEventListener('invalid', (evento) => {
         const seccion = evento.target.closest('.captura-seccion');
         if (seccion) actualizarVistaPaso(Number(seccion.dataset.pasoContenido));
     }, true);

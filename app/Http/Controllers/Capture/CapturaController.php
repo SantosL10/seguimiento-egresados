@@ -22,16 +22,26 @@ class CapturaController extends Controller
 
     public function index(Request $request): View
     {
+        $usuario = $request->user();
+        $anioActual = now()->year;
+        $anioSiguiente = $anioActual + 1;
+
+        $registroActual = $this->buscarCapturaExistente($usuario->carrera_id, $anioActual);
+
         return view('capture.index', [
             'carreras' => $this->carrerasDelUsuario($request),
-            'anioActual' => now()->year,
+            'anioActual' => $anioActual,
+            'anioSiguiente' => $anioSiguiente,
+            'yaCapturo' => $registroActual !== null,
+            'registroActual' => $registroActual,
         ]);
     }
 
     public function guardar(Request $request): RedirectResponse
     {
         $usuario = $request->user();
-        $anioMaximo = now()->year + 1;
+        $anioActual = now()->year;
+        $anioMaximo = $anioActual + 1;
 
         $reglas = [
             'carrera_id' => ['required', 'integer', Rule::in(array_filter([$usuario->carrera_id]))],
@@ -67,6 +77,15 @@ class CapturaController extends Controller
             'sin_ubicar' => 'sin ubicar',
         ]);
 
+        // Bloqueo en backend: si ya existe captura para esta carrera y año, no se permite volver a guardar
+        if ($this->buscarCapturaExistente((int) $datos['carrera_id'], (int) $datos['anio']) !== null) {
+            return redirect()
+                ->route('encuesta.index')
+                ->withErrors([
+                    'captura_bloqueada' => "Los datos de seguimiento del año {$datos['anio']} ya fueron registrados para este programa. La captura permanece bloqueada hasta el siguiente ciclo.",
+                ]);
+        }
+
         // Cada ubicado se clasifica en sector, institución y perfil: las tres sumas deben coincidir
         $porSector = $datos['sector_educativo'] + $datos['sector_primario']
             + $datos['sector_secundario'] + $datos['sector_terciario'];
@@ -80,24 +99,26 @@ class CapturaController extends Controller
             ]);
         }
 
-        $registro = SeguimientoEtapa1::firstOrNew([
-            'carrera_id' => $datos['carrera_id'],
-            'plan' => $datos['plan'],
-            'nivel' => $datos['nivel'],
-            'anio' => $datos['anio'],
-        ]);
-
-        $existia = $registro->exists;
-
+        $registro = new SeguimientoEtapa1();
         $registro->fill($datos);
         $registro->capturado_por = $usuario->id;
         $registro->save();
 
         return redirect()
             ->route('encuesta.index')
-            ->with('exito', $existia
-                ? 'El registro de ese plan y año ya existía y se actualizó correctamente.'
-                : 'Registro guardado correctamente.');
+            ->with('exito', 'Registro guardado correctamente. La captura para este ciclo ha quedado cerrada.');
+    }
+
+    private function buscarCapturaExistente(?int $carreraId, int $anio): ?SeguimientoEtapa1
+    {
+        if (!$carreraId) {
+            return null;
+        }
+
+        return SeguimientoEtapa1::query()
+            ->where('carrera_id', $carreraId)
+            ->where('anio', $anio)
+            ->first();
     }
 
     private function carrerasDelUsuario(Request $request): Collection

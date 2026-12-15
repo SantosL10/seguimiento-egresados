@@ -52,21 +52,40 @@
         <section class="tarjeta">
             <p>Tu usuario no tiene una carrera asignada. Contacta al administrador.</p>
         </section>
+    @elseif ($yaCapturo)
+        <section class="tarjeta captura-bloqueada" aria-live="polite">
+            <h2 class="tarjeta__titulo">Captura registrada</h2>
+            <p class="captura-bloqueada__mensaje">
+                Los datos de seguimiento correspondientes a este periodo ya fueron capturados y guardados en el sistema.
+                Para evitar duplicidad de información, la captura para este año permanece bloqueada hasta el siguiente ciclo ({{ $anioSiguiente }}).
+            </p>
+
+            @if ($registroActual)
+                <div class="captura-bloqueada__resumen">
+                    <span><strong>Año:</strong> {{ $registroActual->anio }}</span>
+                    <span><strong>Plan:</strong> {{ $registroActual->plan }}</span>
+                    <span><strong>Nivel:</strong> {{ $registroActual->nivel }}</span>
+                </div>
+            @endif
+        </section>
     @else
         <section class="tarjeta pasos-tarjeta" aria-label="Progreso de captura">
             <div class="pasos-lista">
                 <button type="button" class="paso-pildora paso-pildora--activo" data-paso="1">
-                    1. Plan y programa
+1. Plan y programa
                 </button>
                 <button type="button" class="paso-pildora" data-paso="2">
-                    2. Sector, institución y perfil
+2. Sector, institución y perfil
                 </button>
                 <button type="button" class="paso-pildora" data-paso="3">
-                    3. Situaciones y totales
+3. Estudiantes, sin empleo y sin ubicar
+                </button>
+                <button type="button" class="paso-pildora" data-paso="4">
+4. Totales
                 </button>
             </div>
             <div class="pasos-progreso">
-                <div class="pasos-progreso__barra" id="barra-progreso" style="width: 33.33%;"></div>
+                <div class="pasos-progreso__barra" id="barra-progreso" style="width: 25%;"></div>
             </div>
         </section>
 
@@ -142,6 +161,7 @@
                                 type="number"
                                 min="0"
                                 value="{{ old($nombre, 0) }}"
+                                required
                                 @class(['js-conteo-ubicados' => array_key_exists($nombre, $camposSector)])
                             >
                         </div>
@@ -161,18 +181,44 @@
                 </div>
             </section>
 
-            {{-- Paso 3: Otras situaciones y totales --}}
+            {{-- Paso 3: Estudiantes, sin empleo y sin ubicar --}}
             <section class="tarjeta captura-seccion" data-paso-contenido="3" hidden>
-                <h2 class="tarjeta__titulo">Estudiantes, sin empleo, sin ubicar y totales</h2>
+                <h2 class="tarjeta__titulo">Estudiantes, sin empleo y sin ubicar</h2>
 
                 <div class="captura-grid">
                     @foreach ($camposPaso3 as $nombre => $etiqueta)
                         <div class="captura-campo">
                             <label for="{{ $nombre }}">{{ $etiqueta }}</label>
-                            <input id="{{ $nombre }}" name="{{ $nombre }}" type="number" min="0" value="{{ old($nombre, 0) }}">
+                            <input
+                                id="{{ $nombre }}"
+                                name="{{ $nombre }}"
+                                type="number"
+                                min="0"
+                                value="{{ old($nombre, 0) }}"
+                                required
+                            >
                         </div>
                     @endforeach
+                </div>
 
+                <div class="captura-acciones">
+                    <button type="button" class="boton boton--secundario" data-ir-paso="anterior">
+                        Anterior
+                    </button>
+
+                    <div class="captura-acciones__derecha">
+                        <button type="button" class="boton boton--primario" data-ir-paso="siguiente">
+                            Siguiente
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Paso 4: Totales --}}
+            <section class="tarjeta captura-seccion" data-paso-contenido="4" hidden>
+                <h2 class="tarjeta__titulo">Totales</h2>
+
+                <div class="captura-grid">
                     <div class="captura-campo">
                         <label for="total_ubicados">Total ubicados</label>
                         <input id="total_ubicados" type="number" value="0" readonly>
