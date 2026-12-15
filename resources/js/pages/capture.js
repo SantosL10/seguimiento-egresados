@@ -22,11 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const recalcularTotales = () => {
-        const totalUbicados = sectorInputs.reduce((acc, input) => acc + enteroSeguro(input), 0);
-        const totalesSinUbicar =
-            enteroSeguro(sinUbicarInput) +
-            enteroSeguro(estudiantesInput) +
-            enteroSeguro(sinEmpleoInput);
+        const totalEnSector = sectorInputs.reduce((acc, input) => acc + enteroSeguro(input), 0);
+        const totalUbicados =
+            totalEnSector + enteroSeguro(estudiantesInput) + enteroSeguro(sinEmpleoInput);
+        const totalesSinUbicar = enteroSeguro(sinUbicarInput);
 
         if (totalUbicadosOutput) totalUbicadosOutput.value = totalUbicados;
         if (totalesSinUbicarOutput) totalesSinUbicarOutput.value = totalesSinUbicar;
