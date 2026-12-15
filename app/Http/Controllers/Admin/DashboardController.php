@@ -3,24 +3,28 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Egresado;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     public function mostrar(): View
     {
-        // Datos de ejemplo: se reemplazarán por consultas a la base de datos.
+        $totalEgresados = Egresado::count();
+        $sinVerificar = Egresado::where('verificado', false)->count();
+        $verificados = $totalEgresados - $sinVerificar;
+
         $resumen = [
-            ['titulo' => 'Egresados registrados', 'valor' => 0],
-            ['titulo' => 'Sin verificar', 'valor' => 0],
-            ['titulo' => 'Encuestas contestadas', 'valor' => 0],
+            ['titulo' => 'Egresados registrados', 'valor' => $totalEgresados],
+            ['titulo' => 'Sin verificar', 'valor' => $sinVerificar],
+            ['titulo' => 'Verificados', 'valor' => $verificados],
         ];
 
-        $pendientes = [
-            ['numero_control' => '', 'nombre' => 'Nombre Apellido', 'carrera' => 'Carrera'],
-            ['numero_control' => '', 'nombre' => 'Nombre Apellido', 'carrera' => 'Carrera'],
-            ['numero_control' => '', 'nombre' => 'Nombre Apellido', 'carrera' => 'Carrera'],
-        ];
+        $pendientes = Egresado::with('carrera')
+            ->where('verificado', false)
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
 
         return view('admin.dashboard', compact('resumen', 'pendientes'));
     }

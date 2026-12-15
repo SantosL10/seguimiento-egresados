@@ -33,10 +33,18 @@
                 <tbody>
                     @forelse ($pendientes as $egresado)
                         <tr>
-                            <td>{{ $egresado['numero_control'] }}</td>
-                            <td>{{ $egresado['nombre'] }}</td>
-                            <td>{{ $egresado['carrera'] }}</td>
-                            <td><button class="boton boton--secundario boton--chico" type="button">Verificar</button></td>
+                            <td>{{ $egresado->no_control }}</td>
+                            <td>{{ $egresado->nombre }}</td>
+                            <td>{{ $egresado->carrera?->nombre ?? '—' }}</td>
+                            <td>
+                                <form method="POST" action="{{ route('admin.egresados.verificacion', $egresado) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button class="boton boton--secundario boton--chico" type="submit">
+                                        Verificar
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>

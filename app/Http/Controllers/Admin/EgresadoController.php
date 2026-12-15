@@ -99,14 +99,25 @@ class EgresadoController extends Controller
         );
     }
 
+    private function limpiarTexto(?string $valor): ?string
+    {
+        $limpio = trim((string) $valor);
+
+        return $limpio !== '' ? $limpio : null;
+    }
+
     private function normalizar(Request $request): void
     {
-        $curp = trim((string) $request->input('curp'));
+        $curp = $this->limpiarTexto($request->input('curp'));
 
         $request->merge([
-            'no_control' => trim((string) $request->input('no_control')),
-            'nombre' => trim((string) $request->input('nombre')),
-            'curp' => $curp !== '' ? strtoupper($curp) : null,
+            'no_control' => $this->limpiarTexto($request->input('no_control')),
+            'nombre' => $this->limpiarTexto($request->input('nombre')),
+            'curp' => $curp ? strtoupper($curp) : null,
+            'domicilio' => $this->limpiarTexto($request->input('domicilio')),
+            'estado' => $this->limpiarTexto($request->input('estado')),
+            'municipio' => $this->limpiarTexto($request->input('municipio')),
+            'ciudad' => $this->limpiarTexto($request->input('ciudad')),
         ]);
     }
 
